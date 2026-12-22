@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FairGame, by Daksh Raichura</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="FairGame tests claims of referee bias on 63,382 European league games.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..900&display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<div class="card-field">
+  <header class="wrap top"><a class="name" href="index.html">Daksh Raichura</a><nav aria-label="Main"><a href="index.html">Home</a><a href="projects.html">Projects</a><a href="resume.html">Resume</a><a href="https://www.linkedin.com/in/daksh-raichura-361729324">LinkedIn</a><a href="https://github.com/DakshRaichura">GitHub</a></nav></header>
+  <div class="wrap" style="padding-top:36px;padding-bottom:56px">
+    <h1 style="max-width:22ch">Do football referees favour the home side and the big clubs?</h1>
+    <p style="font-size:19px;margin-top:20px">Away teams get about 15% more cards, and that gap disappears in empty stadiums. Richer clubs get fewer cards for each foul. Added time shows no reliable home bias.</p>
+    <dl class="facts"><div><dt>My part</dt><dd>Event data cleaning, added time, referee review list</dd></div><div><dt>Team</dt><dd>Devansh Vajpayee, Khoi, Mahesh, Burak and me</dd></div><div><dt>When</dt><dd>November to December 2026</dd></div><div><dt>Tools</dt><dd>PySpark on Dataproc, Parquet, regression, gradient boosting</dd></div></dl><p style="margin:28px 0 0"><a href="https://github.com/DakshRaichura/fairgame-referee-decisions">Notebook and slides on GitHub</a></p>
+  </div>
+</div>
+<main>
+<section><div class="wrap two">
+  <div><h2 style="margin-bottom:18px">The problem</h2><p>Fans say referees help home teams, protect big clubs and add time when the favourite needs a goal. Leagues, broadcasters and betting markets all depend on people believing otherwise.</p><p>We tested each claim so that a league's integrity team could decide where to focus its referee oversight. Every answer had to come with an effect size and a margin of error.</p></div>
+  <div><h2 style="margin-bottom:18px">The data</h2><div class="scroll"><table class="txt"><tr><th>Source</th><th>What we used</th></tr><tr><td>Transfermarkt</td><td>63,382 league games in 14 leagues, 2012/13 to 2025/26, with cards, attendance, referees and squad values</td></tr><tr><td>StatsBomb</td><td>3,961 matches with every foul, substitution and stoppage. We dropped 274 more that had no match record.</td></tr></table></div>
+  <p style="margin-top:18px">I flattened about 15 GB of nested StatsBomb JSON into tables with a fixed schema. The team also merged 893 referee spellings into 881 people, and separated empty stadiums from missing attendance records.</p></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2 style="margin-bottom:40px">What we found</h2>
+
+  <article class="find"><div><p class="q">Do away teams get more cards?</p><h3>Yes, in every league</h3><p>Away teams average 2.34 cards and home teams 2.04, a 15% gap. They also get 28% more dismissals.</p><p>Losing teams foul more, so we checked drawn games too. The gap there is still 13%.</p></div><figure id="q1"></figure></article>
+
+  <article class="find"><div><p class="q">Does the crowd cause it?</p><h3>The gap disappears without fans</h3><p>Pandemic matches in empty stadiums gave us a natural experiment. The gap fell by 0.31 cards, which is all of it, and it shrank in all 13 leagues that closed their doors.</p><p>Russia kept its fans during the same months, and its gap stayed.</p></div><figure id="q3"></figure></article>
+
+  <article class="find"><div><span class="mine">My analysis</span><p class="q">Do referees add time when the home team is losing?</p><h3>There is no reliable sign of it</h3><p>I compared 1,630 matches by the score at 80 minutes. Home teams chasing one goal got 0.13 more minutes than home teams protecting one, after controls. That is about eight seconds, and the margin of error includes zero.</p><p>An earlier, wider sample did look significant before controls. It mixed in partial seasons, so I report both.</p></div><div class="stack"><figure id="q2"></figure><figure id="q2b"></figure></div></article>
+
+  <article class="find"><div><p class="q">Do richer clubs get an easier ride?</p><h3>Yes, on cards and penalties</h3><p>We sorted teams into ten groups by squad value against their opponent's. The richest group gets 0.49 fewer cards than its opponents and scores 2.2 times as many penalties.</p><p>Better teams defend less, so some of this is play. But in the matches with foul data, about 60% of the card advantage came from fewer cards per foul.</p></div><div class="stack"><figure id="q5"></figure><figure id="q5b"></figure></div></article>
+
+  <article class="find"><div><p class="q">Are referees consistent with each other?</p><h3>They differ more than luck allows</h3><p>Some spread is expected by chance. In all 14 leagues the real spread between referees is larger, and it is widest in Ukraine and Spain.</p></div><figure id="q4"></figure></article>
+</div></section>
+
+<section><div class="wrap">
+  <h2 style="margin-bottom:40px">What the models added</h2>
+
+  <article class="find"><div><span class="mine">My analysis</span><p class="q">Which referees deserve a closer look?</p><h3>70 of 540 fall outside the expected range</h3><p>I compared each referee's cards with what a model expected from their matches. Chance alone would put about 27 outside the 95% limits.</p><p>This is a list for review and does not prove misconduct. Names are in the notebook, not here.</p></div><div class="stack"><figure id="m2"></figure><figure class="chart"><figcaption>Each dot is one referee in one league</figcaption><p class="sub">Dots outside the curves had more or fewer cards than their matches predict. Original chart from the notebook.</p><a href="img/fairgame-107.png"><img src="img/fairgame-107.png" alt="Funnel plot of excess cards per game against games refereed, with 95% and 99.8% limits" style="width:100%;display:block;background:#fff;border-radius:6px"></a></figure></div></article>
+
+  <article class="find"><div><p class="q">Can we predict cards before kick-off?</p><h3>Only a little better than the average</h3><p>Gradient boosting cut the error by 5.6% compared with guessing the league average. The best clue is how many cards the referee has shown before.</p></div><div class="stack"><figure id="m1"></figure><figure id="m1b"></figure></div></article>
+
+  <article class="find"><div><p class="q">Does a fuller stadium mean a bigger gap?</p><h3>Having a crowd matters more than its size</h3><p>The gap is near zero in empty stadiums and between 0.27 and 0.42 in most others. Once we controlled for teams, each extra 10% of seats filled made no clear difference (p = 0.18).</p></div><figure id="m4"></figure></article>
+
+  <article class="find"><div><p class="q">Are there types of referee?</p><h3>Four loose groups, with blurred edges</h3><p>Clustering separated strict and steady referees from those slow or quick to send players off. The groups overlap a lot (silhouette score 0.15), so we treat them as descriptions, not labels.</p></div><figure id="m3"></figure></article>
+
+  <article class="find"><div><p class="q">Did video review change anything?</p><h3>We found no significant change</h3><p>We compared leagues before and after they adopted video review, across 51,111 games. All four measures moved, but none by more than chance could explain.</p></div><figure id="m5"></figure></article>
+</div></section>
+
+<section><div class="wrap two">
+  <div><h2 style="margin-bottom:18px">What we recommended</h2><ul><li>Report cards per foul for home and away teams, so leagues can watch the gap directly.</li><li>Have assessors review foul clips without crowd noise or team names.</li><li>Run calibration sessions in leagues where referees differ most.</li><li>Treat added time as a low priority, since we found no clear bias there.</li></ul></div>
+  <div><h2 style="margin-bottom:18px">What this can't tell you</h2><ul><li>These are associations. They can point oversight somewhere but can't prove a referee was biased.</li><li>Foul and added-time results come mostly from the 2015/16 season in the biggest leagues.</li><li>Transfermarkt records only scored penalties, so missed ones aren't counted.</li><li>The two sources share no match IDs, so each question uses one or the other.</li></ul></div>
+</div></section>
+
+<section><div class="wrap"><h2>Original charts from the notebook</h2><p style="margin-top:14px">Select any chart to see it full size. The <a href="https://github.com/DakshRaichura/fairgame-referee-decisions">repository</a> has the full notebook, the slides and a note on how the team used AI tools.</p><div class="gal"><figure><a href="img/fairgame-50.png"><img src="img/fairgame-50.png" alt="Cards per match, home and away, by league" loading="lazy"></a><figcaption>Cards per match, home and away, by league</figcaption></figure><figure><a href="img/fairgame-56.png"><img src="img/fairgame-56.png" alt="Added time by score at 80 minutes" loading="lazy"></a><figcaption>Added time by score at 80 minutes</figcaption></figure><figure><a href="img/fairgame-61.png"><img src="img/fairgame-61.png" alt="The away gap by season and in empty stadiums" loading="lazy"></a><figcaption>The away gap by season and in empty stadiums</figcaption></figure><figure><a href="img/fairgame-70.png"><img src="img/fairgame-70.png" alt="Spread of referee averages in each league" loading="lazy"></a><figcaption>Spread of referee averages in each league</figcaption></figure><figure><a href="img/fairgame-77.png"><img src="img/fairgame-77.png" alt="Cards and penalties by squad value" loading="lazy"></a><figcaption>Cards and penalties by squad value</figcaption></figure><figure><a href="img/fairgame-85.png"><img src="img/fairgame-85.png" alt="Cards per match and the away gap by season" loading="lazy"></a><figcaption>Cards per match and the away gap by season</figcaption></figure><figure><a href="img/fairgame-100.png"><img src="img/fairgame-100.png" alt="What the card model relies on" loading="lazy"></a><figcaption>What the card model relies on</figcaption></figure><figure><a href="img/fairgame-102.png"><img src="img/fairgame-102.png" alt="Actual and predicted cards by league" loading="lazy"></a><figcaption>Actual and predicted cards by league</figcaption></figure><figure><a href="img/fairgame-104.png"><img src="img/fairgame-104.png" alt="Actual and expected cards by season" loading="lazy"></a><figcaption>Actual and expected cards by season</figcaption></figure><figure><a href="img/fairgame-107.png"><img src="img/fairgame-107.png" alt="Each referee against expected cards" loading="lazy"></a><figcaption>Each referee against expected cards</figcaption></figure><figure><a href="img/fairgame-116.png"><img src="img/fairgame-116.png" alt="Choosing the number of referee groups" loading="lazy"></a><figcaption>Choosing the number of referee groups</figcaption></figure><figure><a href="img/fairgame-121.png"><img src="img/fairgame-121.png" alt="Referee groups and their features" loading="lazy"></a><figcaption>Referee groups and their features</figcaption></figure><figure><a href="img/fairgame-125.png"><img src="img/fairgame-125.png" alt="Mix of referee groups in each league" loading="lazy"></a><figcaption>Mix of referee groups in each league</figcaption></figure><figure><a href="img/fairgame-131.png"><img src="img/fairgame-131.png" alt="The away gap by how full the stadium was" loading="lazy"></a><figcaption>The away gap by how full the stadium was</figcaption></figure><figure><a href="img/fairgame-140.png"><img src="img/fairgame-140.png" alt="Before and after video review arrived" loading="lazy"></a><figcaption>Before and after video review arrived</figcaption></figure></div></div></section>
+<section><div class="wrap next"><a href="projects.html">All projects</a><a href="wine.html">Next project: Wine ratings</a></div></section></main>
+<footer><div class="wrap">Football event data provided by StatsBomb. Match data from Transfermarkt.</div></footer>
+
+<script src="charts.js"></script>
+<script>
+{
+  const pair = (host, o, data, names, f = v => v.toFixed(2)) => rows(host, { ...o, legend: [[names[0], o.ca ?? HOME], [names[1], o.cb ?? AWAY]],
+    rows: data.map(([label, a, b]) => ({ label, dots: [{ v: a, color: o.ca ?? HOME }, { v: b, color: o.cb ?? AWAY }], tip: `${label}\n${names[0]} ${f(a)}\n${names[1]} ${f(b)}` })),
+    table: [[o.head, ...names, 'Difference'], ...data.map(([l, a, b]) => [l, f(a), f(b), signed(b - a)])] });
+  const one = v => v.toFixed(1), s1 = v => v ? signed(v, 1) : '0', s2 = v => v ? signed(v, 2) : '0';
+
+  pair('#q1', { title: 'Average cards per match', sub: '56,049 games, 2012/13 to 2025/26', head: 'League', domain: [1.2, 3], ticks: [1.2, 1.6, 2, 2.4, 2.8], fmt: one },
+    [['Greece',2.426,2.952],['Belgium',1.854,2.360],['Netherlands',1.413,1.769],['Russia',2.129,2.461],['Scotland',1.720,2.038],['Italy',2.208,2.517],['Portugal',2.529,2.833],['Denmark',1.705,2.000],['France',1.784,2.073],['Germany',1.804,2.076],['England',1.679,1.937],['Spain',2.492,2.734],['Ukraine',2.355,2.566],['Türkiye',2.320,2.484]], ['Home team', 'Away team']);
+
+  pair('#q3', { title: 'Extra cards per match for the away team', sub: 'Zero means both sides are treated equally. Seasons 2018/19 to 2022/23.', head: 'League', domain: [-.2, .6], ticks: [-.2, 0, .2, .4, .6], fmt: s1 },
+    [['Belgium',-.011,.510],['Denmark',-.159,.350],['Portugal',-.107,.329],['Scotland',-.071,.347],['Italy',-.006,.385],['Greece',.159,.539],['France',-.051,.312],['Netherlands',-.015,.314],['Germany',.023,.332],['Türkiye',-.080,.131],['England',.005,.204],['Spain',0,.163],['Ukraine',.176,.236]], ['Empty stadium', 'With fans'], s2);
+
+  const est = [['Full seasons, simple gap',.100,-.093,.294,'0.31'],['Full seasons, with controls',.125,-.026,.276,'0.11'],['Wider sample, simple gap',.171,.012,.330,'0.04'],['Wider sample, with controls',.124,-.010,.257,'0.07']];
+  rows('#q2', { title: 'Extra added time when the home team trails by one', sub: 'Minutes compared with leading by one. Lines show the 95% margin of error.', domain: [-.2, .4], ticks: [-.2, 0, .2, .4], fmt: s1, rowHeight: 42,
+    rows: est.map(([label, v, a, b, p], i) => ({ label, ci: [a, b], color: i < 2 ? HOME : MUTE, dots: [{ v, color: i < 2 ? HOME : MUTE }], end: s2(v), tip: `${label}\n${signed(v)} minutes (${signed(a)} to ${signed(b)})\np = ${p}` })),
+    table: [['Test', 'Minutes', '95% range', 'p'], ...est.map(([l, v, a, b, p]) => [l, signed(v), `${signed(a)} to ${signed(b)}`, p])] });
+  const drv = [['Each substitution',.207,.141,.273],['Each injury stoppage',.178,.149,.206],['Each card',.109,.078,.140],['Each goal after 80 minutes',.100,.019,.180],['Each foul',.011,-.002,.024]];
+  rows('#q2b', { title: 'What does lengthen added time', sub: 'Extra minutes for each second-half event', domain: [-.05, .3], ticks: [0, .1, .2, .3], fmt: one, color: HOME, rowHeight: 36,
+    rows: drv.map(([label, v, a, b]) => ({ label, bar: v, ci: [a, b], end: v.toFixed(2), tip: `${label}\n${v.toFixed(2)} minutes (${a.toFixed(2)} to ${b.toFixed(2)})` })), table: [['Event', 'Minutes', '95% range'], ...drv.map(([l, v, a, b]) => [l, v.toFixed(2), `${s2(a)} to ${s2(b)}`])] });
+
+  const dec = [[.487,-.098],[.311,-.054],[.209,-.041],[.084,-.015],[.061,-.008],[-.060,.008],[-.084,.014],[-.206,.040],[-.312,.055],[-.486,.097]];
+  const dn = i => i === 0 ? '1, much poorer' : i === 9 ? '10, much richer' : String(i + 1);
+  const good = [['Worse than opponent', AWAY], ['Better than opponent', HOME]];
+  rows('#q5', { title: 'Cards compared with the opponent', sub: 'Per match, by squad value group. 56,001 games.', legend: good, domain: [-.6, .6], ticks: [-.6, -.3, 0, .3, .6], fmt: s1, rowHeight: 28,
+    rows: dec.map(([v], i) => ({ label: dn(i), bar: v, color: v > 0 ? AWAY : HOME, tip: `Group ${dn(i)}\n${signed(v)} cards per match` })), table: [['Group', 'Cards', 'Penalty goals'], ...dec.map(([c, p], i) => [dn(i), signed(c), signed(p, 3)])] });
+  rows('#q5b', { title: 'Penalty goals compared with the opponent', sub: 'Per match, same groups', domain: [-.12, .12], ticks: [-.1, -.05, 0, .05, .1], fmt: s2, rowHeight: 28,
+    rows: dec.map(([, v], i) => ({ label: dn(i), bar: v, color: v < 0 ? AWAY : HOME, tip: `Group ${dn(i)}\n${signed(v, 3)} penalty goals per match` })) });
+
+  pair('#q4', { title: 'Spread between referees in cards per match', sub: 'Standard deviation of referee averages, for referees with 20 or more games', head: 'League', ca: MUTE, cb: HOME, domain: [.2, .85], ticks: [.2, .4, .6, .8], fmt: one },
+    [['Ukraine',.503,.805],['Spain',.464,.735],['Portugal',.379,.666],['Türkiye',.370,.646],['Russia',.467,.643],['Italy',.426,.628],['Scotland',.346,.539],['Greece',.386,.534],['Denmark',.274,.460],['England',.334,.438],['Belgium',.276,.401],['Germany',.241,.367],['Netherlands',.219,.340],['France',.233,.338]], ['Expected from luck', 'Actual']);
+
+  pair('#m2', { title: 'Referees outside the limits', head: 'Limit', ca: MUTE, cb: HOME, domain: [0, 80], ticks: [0, 20, 40, 60, 80], fmt: String, rowHeight: 42 }, [['Outside 95% limits', 27, 70], ['Outside 99.8% limits', 1.1, 10]], ['Expected by chance', 'Found'], String);
+
+  const mae = [['League average', 1.8222], ['Poisson regression', 1.7272], ['Gradient boosting', 1.7196]];
+  rows('#m1', { title: 'Average error in cards per match', sub: 'Tested on the 2023/24 to 2025/26 seasons. Lower is better.', domain: [0, 2], ticks: [0, .5, 1, 1.5, 2], fmt: one, color: HOME, rowHeight: 36, rows: mae.map(([label, v], i) => ({ label, bar: v, color: i ? HOME : MUTE, end: v.toFixed(2) })), table: [['Model', 'Error'], ...mae.map(([l, v]) => [l, v.toFixed(3)])] });
+  const imp = [["Referee's past cards",.125],['Squad value ratio',.095],['Home form',.092],['Attendance',.087],['Away form',.087],["Home team's past cards",.081],["Referee's experience",.075],['Fouls drawn, away',.071],["Away team's past cards",.070],['Fouls drawn, home',.066]];
+  rows('#m1b', { title: 'What the model relies on', sub: 'Share of total gain, top ten inputs', domain: [0, .15], ticks: [0, .05, .1, .15], fmt: v => Math.round(v * 100) + '%', color: HOME, rows: imp.map(([label, v]) => ({ label, bar: v, tip: `${label}\n${(v * 100).toFixed(1)}%` })), table: [['Input', 'Share'], ...imp.map(([l, v]) => [l, (v * 100).toFixed(1) + '%'])] });
+
+  const fill = [['Empty',-.018,.054,4082],['0–10',.121,.186,423],['10–20',.326,.099,1526],['20–30',.353,.076,2365],['30–40',.323,.064,3175],['40–50',.390,.059,3732],['50–60',.419,.056,4207],['60–70',.391,.052,4750],['70–80',.392,.050,5463],['80–90',.362,.045,6323],['90–100',.270,.026,17506]];
+  lines('#m4', { title: 'Extra cards for the away team', sub: 'Per match, by share of seats filled, estimated from the biggest home crowd each season. Lines show the 95% margin of error.', domain: [-.1, .5], ticks: [-.1, 0, .1, .2, .3, .4, .5], fmt: s1, xLabels: fill.map(f => f[0]), xTitle: 'Seats filled (%)',
+    series: [{ color: HOME, points: fill.slice(0, 1) }, { color: AWAY, points: fill.slice(1) }].map((s, k) => ({ color: s.color, points: s.points.map(([l, v, c, n], i) => [i + k, v, v - c, v + c, `${l}${k ? '% full' : ' stadium'}\n${signed(v)} cards\n${n.toLocaleString('en-US')} games`]) })),
+    table: [['Seats filled', 'Gap', 'Games'], ...fill.map(([l, v, , n]) => [l, signed(v), n.toLocaleString('en-US')])] });
+
+  const grp = [['Strict and steady', 219], ['Slow to send off', 126], ['Lenient, less consistent', 117], ['Quick to send off', 107]];
+  rows('#m3', { title: 'Referees in each group', sub: '569 referee and league pairs', domain: [0, 250], ticks: [0, 50, 100, 150, 200, 250], fmt: String, color: HOME, rowHeight: 38, rows: grp.map(([label, v]) => ({ label, bar: v, end: String(v), tip: `${label}\n${v} of 569 (${Math.round(v / 5.69)}%)` })), table: [['Group', 'Referees'], ...grp.map(([l, v]) => [l, String(v)])] });
+
+  const fv = [['Penalty goals',.225,.023,-.004,.050,'0.10'],['Red cards',.232,-.027,-.059,.004,'0.10'],['Away minus home cards',.355,-.067,-.171,.037,'0.21'],['Poorer minus richer club cards',.372,-.134,-.332,.064,'0.19']];
+  rows('#m5', { title: 'Change per match after video review', sub: 'Lines show the 95% margin of error. Every one crosses zero.', domain: [-.4, .2], ticks: [-.4, -.2, 0, .2], fmt: s1, rowHeight: 42,
+    rows: fv.map(([label, b, v, lo, hi, p]) => ({ label, ci: [lo, hi], color: HOME, dots: [{ v, color: HOME }], tip: `${label}\n${signed(v, 3)} from ${b}\np = ${p}` })), table: [['Measure', 'Before', 'Change', '95% range', 'p'], ...fv.map(([l, b, v, lo, hi, p]) => [l, b.toFixed(3), signed(v, 3), `${signed(lo, 3)} to ${signed(hi, 3)}`, p])] });
+}
+</script>
+</body>
+</html>

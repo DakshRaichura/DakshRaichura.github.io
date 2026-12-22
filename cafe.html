@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LoveStruck, by Daksh Raichura</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A 73-person survey for LoveStruck Café & Bookstore on what leads shoppers to buy both books and cafe items.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..900&display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div class="card-field"><header class="wrap top"><a class="name" href="index.html">Daksh Raichura</a><nav aria-label="Main"><a href="index.html">Home</a><a href="projects.html">Projects</a><a href="resume.html">Resume</a><a href="https://www.linkedin.com/in/daksh-raichura-361729324">LinkedIn</a><a href="https://github.com/DakshRaichura">GitHub</a></nav></header>
+<div class="wrap" style="padding-top:36px;padding-bottom:56px"><h1 style="max-width:24ch">What gets a bookstore visitor to buy a coffee too?</h1><p style="font-size:19px;margin-top:20px">Not time alone. Visitors who bought both stayed longer on average, but the gap could be chance. How the place feels looks more promising, though this survey was too small to prove it.</p><dl class="facts"><div><dt>My part</dt><dd>Survey analysis in R: tests, regression and customer groups</dd></div><div><dt>Team</dt><dd>Six students</dd></div><div><dt>When</dt><dd>February to April 2026</dd></div><div><dt>Tools</dt><dd>R, Qualtrics</dd></div></dl></div></div>
+<main>
+<section><div class="wrap two"><div><h2 style="margin-bottom:18px">The problem</h2><p>LoveStruck Café & Bookstore sells both books and café items. I looked at three possible reasons a visitor might buy both: time spent, atmosphere and why they came.</p><p>This page uses only the survey our team ran. It does not use the store's own data.</p></div>
+<div><h2 style="margin-bottom:18px">The data</h2><div class="scroll"><table class="txt"><tr><td>Source</td><td>Online survey our team ran in Qualtrics</td></tr><tr><td>Responses</td><td>73, of which 72 answered the purchase question</td></tr><tr><td>Bought both</td><td>18 of 72, or 25%</td></tr></table></div><p style="margin-top:18px">I built a measure of time spent, an atmosphere score from several agreement questions, and a flag for whether someone bought both books and café items.</p></div></div></section>
+<section><div class="wrap"><h2 style="margin-bottom:40px">What I found</h2><article class="find"><div><span class="mine">My analysis</span><p class="q">Do people who stay longer buy both?</p><h3>The data cannot say so</h3><p>People who bought both stayed 45 minutes on average, against 37 for everyone else. The gap could easily be chance (p = 0.26).</p></div><div class="stack"><figure id="f-time"></figure></div></article><article class="find"><div><span class="mine">My analysis</span><p class="q">Which factors held up?</p><h3>None passed the usual test</h3><p>Atmosphere came closest. Each extra point on the atmosphere score went with about twice the odds of buying both, but p = 0.107.</p><p>With only 18 people who bought both, a real effect would have to be large to show up.</p></div><div class="stack"><figure id="f-p"></figure></div></article><article class="find"><div><span class="mine">My analysis</span><p class="q">Are there different kinds of visitor?</p><h3>Three groups, one very small</h3><p>Two groups spent the same time in a bookstore, about 32 minutes. The one that rated atmosphere higher bought both far more often.</p><p>Buying both was one of the inputs to the grouping, so this describes visitors. It does not test the idea.</p></div><div class="stack"><figure id="f-seg"></figure><figure id="f-dwell"></figure></div></article></div></section>
+<section><div class="wrap two"><div><h2 style="margin-bottom:18px">What we recommended</h2><ul><li>Improve atmosphere and layout first, and measure whether joint purchases rise.</li><li>Put café and book offers in each other's space to encourage browsing across both.</li><li>Do not rely on keeping people in the store longer.</li><li>Run a larger survey, or a simple in-store trial, before spending much.</li></ul></div><div><h2 style="margin-bottom:18px">What this can't tell you</h2><ul><li>73 responses is small, and only 18 people bought both.</li><li>People reported their own visits from memory.</li><li>Many questions were about bookstores in general, not this store.</li><li>The smallest visitor group had seven people.</li></ul></div></div></section>
+<section><div class="wrap next"><a href="projects.html">All projects</a><a href="fairgame.html">Next project: FairGame</a></div></section>
+</main><footer><div class="wrap"> <a href="mailto:dakshraichura7777@gmail.com">dakshraichura7777@gmail.com</a></div></footer>
+<script src="charts.js"></script>
+<script>
+{
+  bars('#f-time', { title: 'Average minutes in a bookstore', sub: 'By what the visitor bought last time', head: ['Bought', 'Minutes'], domain: [0, 60], ticks: [0, 20, 40, 60], rowHeight: 40 }, [['Books and café items', 45.2, '18 people'], ['Only one, or neither', 37.1, '54 people']]);
+  points('#f-p', { title: 'Chance of seeing a gap this big by luck', sub: 'p-values. Below 0.05 is the usual bar for significance.', head: ['Factor', 'p-value'], domain: [0, .3], ticks: [0, .05, .1, .2, .3], fmt: v => String(v), rowHeight: 40 }, [['Atmosphere', .107, 'Logistic regression, odds ratio 2.11'], ['Reason for visiting', .110, 'Chi-square test'], ['Time spent', .264, 'Welch t-test']], v => v.toFixed(3));
+  bars('#f-seg', { title: 'Share who bought both', sub: 'By visitor group', head: ['Group', 'Share'], domain: [0, 80], ticks: [0, 20, 40, 60, 80], rowHeight: 40 }, [['Task-focused', 3, '33 people, atmosphere score 3.26'], ['Efficient but engaged', 46, '28 people, atmosphere score 4.14'], ['Long stayers', 57, '7 people, atmosphere score 3.80']], v => v + '%');
+  bars('#f-dwell', { title: 'Average minutes in a bookstore', sub: 'Same groups', head: ['Group', 'Minutes'], domain: [0, 100], ticks: [0, 25, 50, 75, 100], rowHeight: 40 }, [['Task-focused', 32], ['Efficient but engaged', 32], ['Long stayers', 90]]);
+}
+</script>
+</body>
+</html>
